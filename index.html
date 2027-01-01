@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#160d2b">
+<meta name="description" content="A little New Year memory world, made with love for Ridhika Meghwal.">
+<title>Happy New Year 2027 — For Ridhika</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+ --night:#100a21;--plum:#241333;--violet:#5d3b80;--rose:#e7adad;--gold:#e7c68e;
+ --champagne:#f3dfb2;--ink:#fff8f1;--muted:#d0c3d6;--glass:rgba(255,255,255,.075);
+ --border:rgba(243,223,178,.3);--serif:'Cormorant Garamond',Georgia,serif;--sans:'DM Sans',Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{min-height:100%;background:var(--night)}
+body{min-width:320px;min-height:100vh;margin:0;overflow:hidden;background:linear-gradient(125deg,#251036,#160f32 52%,#0b102b);background-size:180% 180%;animation:sky-drift 28s ease-in-out infinite alternate;color:var(--ink);font-family:var(--serif)}
+button{font:inherit;color:inherit}
+button:focus-visible{outline:2px solid var(--champagne);outline-offset:4px}
+::selection{background:var(--rose);color:#1b1024}
+.sky-glow{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 18% 21%,#73498042,transparent 37%),radial-gradient(ellipse at 82% 73%,#b77a8830,transparent 32%),radial-gradient(ellipse at 53% 3%,#4c4a8d38,transparent 38%)}
+.dust-field{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.dust{position:absolute;width:3px;height:3px;border-radius:50%;background:#ffe5a7;box-shadow:0 0 11px 2px #f4d18c80;opacity:0;animation:dust-float var(--duration) ease-in-out var(--delay) infinite}
+.scene{position:fixed;inset:0;z-index:1;visibility:hidden;opacity:0;pointer-events:none;transform:scale(1.025);transition:opacity .72s ease,transform .9s cubic-bezier(.2,.7,.15,1),visibility .72s}
+.scene.active{visibility:visible;opacity:1;pointer-events:auto;transform:none}
+.intro-scene{display:grid;place-items:center;overflow:auto;padding:30px 18px;background:radial-gradient(ellipse at 50% 45%,#40215172,transparent 56%)}
+.intro-wrap{width:min(100%,1000px);display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
+.kicker{color:var(--gold);font:500 10px var(--sans);letter-spacing:.28em;text-transform:uppercase}
+.intro-title{margin:0;color:#fff4e5;font-size:clamp(43px,8vw,82px);font-weight:400;line-height:.92;text-shadow:0 0 36px #f3cb8b4d}
+.intro-title em{color:var(--rose);font-weight:400}
+.intro-copy{max-width:560px;margin:0;color:#e3d6e6;font:13px/1.7 var(--sans)}
+.intro-stage{position:relative;width:min(920px,94vw);margin:7px auto 0}
+.intro-canvas{display:block;width:100%;height:auto;max-height:58vh;aspect-ratio:5/3;border:1px solid #e8c68a40;border-radius:22px;background:linear-gradient(130deg,#170e2bdb,#0c1028e8);box-shadow:0 26px 100px #05020da8,inset 0 0 60px #9d68b31b;touch-action:none;cursor:crosshair}
+.intro-canvas:focus-visible{outline:2px solid var(--champagne);outline-offset:6px}
+.hit-message{position:absolute;inset:0;display:grid;place-content:center;gap:5px;padding:20px;opacity:0;pointer-events:none;transform:scale(.72);text-shadow:0 0 35px #f4d28c80;transition:opacity .8s,transform .95s cubic-bezier(.2,.8,.2,1)}
+.hit-message strong{font-size:clamp(37px,7vw,72px);font-weight:500;line-height:1;color:#fff3ce}
+.hit-message span{color:#f5d6e6;font:12px var(--sans);letter-spacing:.18em;text-transform:uppercase}
+.intro-stage.hit .hit-message{opacity:1;transform:scale(1)}
+.intro-stage.hit .intro-canvas{filter:blur(2px) brightness(.65);transition:filter 1s}
+.intro-instructions{margin:0;color:#cbbbd5;font:11px/1.7 var(--sans);letter-spacing:.04em}
+.quiet-button,.back-button,.respawn-button,.retype-button{border:1px solid var(--border);border-radius:999px;background:#ffffff0b;backdrop-filter:blur(14px);padding:11px 17px;color:#f8eaca;font:500 10px var(--sans);letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:background .25s,border-color .25s,transform .25s}
+.quiet-button:hover,.back-button:hover,.respawn-button:hover,.retype-button:hover{background:#f3dfb21d;border-color:#f3dfb280;transform:translateY(-2px)}
+.intro-skip{margin-top:3px}
+.hub-scene{display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:auto;padding:94px 26px 118px;text-align:center}
+.hub-topline{position:absolute;top:clamp(24px,6vh,60px);left:20px;right:20px;display:flex;justify-content:center;align-items:center;pointer-events:none}
+.hub-intro{max-width:540px}
+.hub-intro h1{margin:9px 0 4px;font-size:clamp(45px,7vw,74px);font-weight:400;line-height:.95}
+.hub-intro h1 em{color:var(--rose);font-weight:400}
+.hub-intro p{margin:9px 0 0;color:#d5c9db;font:12px/1.7 var(--sans)}
+.balloon-field{position:relative;display:grid;grid-template-columns:repeat(4,minmax(125px,175px));align-items:center;justify-content:center;gap:clamp(10px,4vw,48px);width:min(900px,100%);min-height:360px;margin:20px auto 0}
+.portal{position:relative;display:flex;flex-direction:column;align-items:center;gap:9px;min-width:0;padding:0 0 18px;border:0;background:none;cursor:pointer;animation:balloon-bob var(--bob,5s) ease-in-out var(--delay,0s) infinite alternate;transition:opacity .35s,transform .4s}
+.portal:hover{z-index:2;transform:translateY(-12px) scale(1.05);animation-play-state:paused}
+.portal.popped{opacity:0;transform:scale(1.65);pointer-events:none}
+.balloon-shell{position:relative;display:grid;place-items:center;width:clamp(108px,15vw,158px);aspect-ratio:.83;border:1px solid #ffe6d382;border-radius:53% 53% 48% 48% / 48% 48% 56% 56%;background:radial-gradient(ellipse at 34% 22%,#ffffffa8 0 2%,#fff5 3%,transparent 24%),linear-gradient(145deg,var(--balloon-hi),var(--balloon-lo) 65%,#21132c);box-shadow:inset -13px -16px 31px #160c334f,inset 7px 8px 26px #fff3,0 0 26px var(--balloon-glow),0 0 75px color-mix(in srgb,var(--balloon-glow) 45%,transparent);backdrop-filter:blur(9px)}
+.balloon-shell:before{content:"";position:absolute;left:23%;top:12%;width:18%;height:34%;border-radius:50%;background:linear-gradient(#fff9,transparent);filter:blur(2px);transform:rotate(22deg)}
+.balloon-shell:after{content:"✦";position:absolute;right:20%;top:27%;color:#fff9;font-size:12px;text-shadow:0 0 13px #fff}
+.balloon-knot{width:0;height:0;margin-top:-1px;border-left:7px solid transparent;border-right:7px solid transparent;border-top:11px solid var(--balloon-lo);filter:drop-shadow(0 2px 3px #0005)}
+.balloon-shell .balloon-knot{position:absolute;bottom:-8px;left:calc(50% - 7px);z-index:2;margin:0}
+.balloon-string{position:absolute;top:calc(100% + 4px);left:50%;height:58px;border-left:1px solid #f4d9d38c;transform:rotate(3deg);transform-origin:top}
+.portal-label{color:#fff8f1;font:500 11px var(--sans);letter-spacing:.15em;text-transform:uppercase;text-shadow:0 2px 12px #100619}
+.portal-hint{color:#ddcfdf;font:10px var(--sans);letter-spacing:.04em}
+.portal:nth-child(1){--balloon-hi:#f1c4b8;--balloon-lo:#9b5875;--balloon-glow:#e8a4b8;--delay:-1s;--bob:5.2s}
+.portal:nth-child(2){--balloon-hi:#b799d7;--balloon-lo:#5b3e8b;--balloon-glow:#a786ef;--delay:-3s;--bob:6.1s}
+.portal:nth-child(3){--balloon-hi:#f4d594;--balloon-lo:#a96b75;--balloon-glow:#f0c878;--delay:-2s;--bob:5.7s}
+.portal:nth-child(4){--balloon-hi:#f1b6c8;--balloon-lo:#85508c;--balloon-glow:#e4a5dd;--delay:-4s;--bob:6.5s}
+.hub-footer{position:absolute;bottom:calc(93px + env(safe-area-inset-bottom));left:0;right:0;color:#c8b7d1;font:10px var(--sans);letter-spacing:.13em;text-transform:uppercase}
+.respawn-button{position:absolute;top:22px;left:22px;padding:10px 14px}
+.room-scene{overflow:auto;padding:30px 24px calc(125px + env(safe-area-inset-bottom));scrollbar-color:#9c7aa0 transparent}
+.room-shell{width:min(100%,1020px);margin:0 auto}
+.room-top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:clamp(32px,7vh,65px)}
+.room-mark{color:var(--gold);font:10px var(--sans);letter-spacing:.2em;text-transform:uppercase}
+.room-heading{text-align:center;margin:0 auto 34px}
+.room-heading h2{margin:10px 0;font-size:clamp(43px,7vw,70px);font-weight:400;line-height:.94}
+.room-heading p{max-width:560px;margin:8px auto;color:#d2c4dc;font:12px/1.8 var(--sans)}
+.room-panel{display:none;animation:room-arrive .7s cubic-bezier(.2,.7,.2,1) both}
+.room-panel.active{display:block}
+.glass-card{border:1px solid var(--border);border-radius:22px;background:linear-gradient(135deg,#ffffff12,#ffffff06);box-shadow:0 25px 80px #07051050,inset 0 1px #ffffff18;backdrop-filter:blur(20px)}
+.photo-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:start;gap:18px}
+.polaroid{padding:10px 10px 17px;border:1px solid #ffffff50;border-radius:4px;background:#fff9f3;color:#311f36;box-shadow:0 15px 32px #0005;cursor:pointer;transform-style:preserve-3d;transition:transform .18s ease,box-shadow .3s}
+.polaroid:nth-child(even){margin-top:28px;transform:rotate(1.8deg)}
+.polaroid:nth-child(odd){transform:rotate(-1.5deg)}
+.polaroid:hover{z-index:2;box-shadow:0 26px 55px #0008}
+.polaroid img{display:block;width:100%;height:clamp(165px,24vw,260px);object-fit:cover;background:#33233d}
+.polaroid-caption{display:block;padding:10px 4px 0;font-size:20px;font-style:italic;text-align:center}
+.memory-film{display:grid;grid-template-columns:minmax(0,.8fr) 1fr;gap:28px;align-items:center;margin-top:35px;padding:20px}
+.memory-film video{display:block;width:100%;max-height:390px;border-radius:12px;background:#07060b}
+.memory-film h3{margin:7px 0;font-size:34px;font-weight:400}
+.memory-film p{color:#d5c8dc;font:12px/1.8 var(--sans)}
+.wish-card{position:relative;max-width:710px;margin:0 auto;padding:clamp(28px,6vw,58px);overflow:hidden;text-align:center}
+.wish-card:before,.wish-card:after{content:"✧";position:absolute;color:#f6d79e;font-size:38px;opacity:.65}
+.wish-card:before{top:18px;left:24px}.wish-card:after{right:24px;bottom:18px}
+.wish-stamp{color:var(--gold);font:10px var(--sans);letter-spacing:.2em;text-transform:uppercase}
+.wish-card h3{margin:12px 0 18px;font-size:clamp(30px,5vw,43px);font-weight:400}
+.wish-text{min-height:178px;margin:0;color:#fbf0e9;font-size:clamp(19px,2.5vw,26px);line-height:1.55}
+.type-cursor{display:inline-block;width:1px;height:1.05em;margin-left:3px;vertical-align:-.13em;background:var(--gold);animation:cursor-blink .8s steps(2) infinite}
+.retype-button{margin-top:24px}
+.surprise-card{max-width:680px;margin:0 auto;padding:clamp(32px,7vw,68px);text-align:center}
+.surprise-icon{font-size:54px;filter:drop-shadow(0 0 20px #f2cf89aa);animation:heartbeat 1.8s ease-in-out infinite}
+.surprise-card h3{margin:12px 0;font-size:clamp(34px,6vw,52px);font-weight:400}
+.surprise-card p{color:#ded0e2;font:13px/1.8 var(--sans)}
+.surprise-card .quiet-button{margin-top:12px}
+.lounge-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.lounge-card{min-height:130px;padding:18px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;border:1px solid var(--border);border-radius:18px;background:#ffffff0b;color:var(--ink);cursor:pointer;backdrop-filter:blur(12px);transition:transform .3s,background .3s}
+.lounge-card:hover{transform:translateY(-5px);background:#ffffff16}
+.lounge-card span:first-child{font-size:26px}
+.lounge-card span:last-child{text-align:center;font:10px/1.4 var(--sans);letter-spacing:.07em}
+.fx-dock{position:fixed;z-index:12;left:50%;bottom:calc(15px + env(safe-area-inset-bottom));display:flex;gap:5px;max-width:calc(100vw - 24px);padding:8px;border:1px solid #f4deb144;border-radius:24px;background:#21182cbd;box-shadow:0 14px 40px #0805106e,inset 0 1px #ffffff1b;backdrop-filter:blur(22px);transform:translateX(-50%);transition:opacity .4s,transform .4s}
+.fx-dock[hidden]{display:none}
+.dock-button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:70px;padding:6px 8px;border:0;border-radius:16px;background:transparent;color:#f9eee7;cursor:pointer;transition:background .25s,transform .25s}
+.dock-button:hover{background:#ffffff12;transform:translateY(-3px)}
+.dock-button .dock-icon{font-size:20px;line-height:1}
+.dock-button .dock-label{font:9px var(--sans);white-space:nowrap;color:#e6d9e7}
+.music-control{position:fixed;z-index:14;top:20px;right:22px;display:flex;align-items:center;gap:10px;padding:7px 13px 7px 7px;border:1px solid #f1d8ac42;border-radius:999px;background:#20182cba;box-shadow:0 10px 30px #08051060;backdrop-filter:blur(18px);font-family:var(--sans)}
+.music-control[hidden]{display:none}
+.vinyl{position:relative;display:grid;place-items:center;width:43px;height:43px;border:1px solid #ffffff48;border-radius:50%;background:repeating-radial-gradient(circle,#1c1624 0 3px,#34283a 4px 5px);box-shadow:0 0 0 2px #e8c98d25;animation:vinyl-spin 4s linear infinite;animation-play-state:paused}
+.vinyl:after{content:"";width:12px;height:12px;border:2px solid #f3dfb2;border-radius:50%;background:#ad718c}
+.music-control.playing .vinyl{animation-play-state:running}
+.music-meta{min-width:90px}
+.music-title{display:block;color:#fff6e9;font-size:10px;letter-spacing:.05em}
+.music-status{display:block;margin-top:2px;color:#ccbdcf;font-size:9px}
+.music-control button{border:0;background:transparent;color:#f4dca6;cursor:pointer;font-size:15px}
+.equalizer{display:flex;align-items:center;gap:2px;height:14px;margin-left:3px}
+.equalizer i{display:block;width:2px;height:4px;border-radius:3px;background:#efc6cf;animation:eq .55s ease-in-out infinite alternate;animation-play-state:paused}
+.equalizer i:nth-child(2){animation-delay:.2s}.equalizer i:nth-child(3){animation-delay:.35s}.equalizer i:nth-child(4){animation-delay:.12s}
+.music-control.playing .equalizer i{animation-play-state:running}
+.fx-canvas{position:fixed;inset:0;z-index:20;width:100%;height:100%;pointer-events:none}
+.fx-heart,.sparkle,.burst-bit,.aura-ripple{position:fixed;z-index:21;pointer-events:none}
+.fx-heart{bottom:-50px;left:var(--left);width:var(--size);height:var(--size);color:var(--tint);filter:drop-shadow(0 0 12px currentColor);animation:heart-rise var(--duration) cubic-bezier(.2,.65,.3,1) forwards}
+.fx-heart svg{display:block;width:100%;height:100%}
+.sparkle{top:-30px;left:var(--left);color:var(--tint);font-size:var(--size);text-shadow:0 0 14px currentColor;animation:sparkle-fall var(--duration) linear forwards}
+.burst-bit{left:var(--x);top:var(--y);width:var(--size);height:var(--size);border-radius:2px;background:var(--tint);box-shadow:0 0 12px var(--tint);animation:bit-burst var(--duration) ease-out forwards}
+.aura-ripple{left:var(--x);top:var(--y);width:24px;height:24px;border:1px solid #dcb4ff;border-radius:50%;box-shadow:0 0 28px #d5abffad,inset 0 0 18px #f1d28d55;transform:translate(-50%,-50%);animation:aura-expand .95s ease-out forwards}
+.toast{position:fixed;z-index:30;top:clamp(84px,14vh,130px);left:50%;width:max-content;max-width:calc(100vw - 34px);padding:15px 22px;border:1px solid #f1d8ac66;border-radius:18px;background:#281a35e8;color:#fff5e8;text-align:center;font-size:clamp(17px,3vw,23px);box-shadow:0 18px 50px #09051175;backdrop-filter:blur(20px);opacity:0;pointer-events:none;transform:translate(-50%,-12px) scale(.96);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1)}
+.toast.visible{opacity:1;transform:translate(-50%,0) scale(1)}
+.lightbox{position:fixed;z-index:40;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:24px;border:0;background:#090610ed;color:var(--ink);backdrop-filter:blur(14px)}
+.lightbox::backdrop{background:#090610ed}
+.lightbox[open]{display:grid;place-items:center}
+.lightbox img{max-width:min(92vw,1000px);max-height:82vh;object-fit:contain;box-shadow:0 25px 90px #000}
+.lightbox figcaption{margin-top:12px;text-align:center;color:#f5e1c0;font-size:18px;font-style:italic}
+.lightbox-close{position:absolute;top:20px;right:22px;border:0;background:none;color:white;font:36px var(--sans);cursor:pointer}
+.footer-note{margin-top:25px;color:#bdaec4;text-align:center;font:10px var(--sans);letter-spacing:.13em;text-transform:uppercase}
+.hidden{display:none!important}
+@keyframes sky-drift{0%{background-position:0% 50%}100%{background-position:100% 50%}}
+@keyframes dust-float{0%,100%{opacity:0;transform:translate3d(0,15px,0) scale(.7)}45%{opacity:.7}65%{opacity:.25;transform:translate3d(20px,-35px,0) scale(1.2)}}
+@keyframes balloon-bob{from{transform:translate3d(0,13px,0) rotate(-2deg)}to{transform:translate3d(4px,-20px,0) rotate(2deg)}}
+@keyframes room-arrive{from{opacity:0;transform:translateY(17px) scale(.985);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
+@keyframes heartbeat{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+@keyframes cursor-blink{to{opacity:0}}
+@keyframes vinyl-spin{to{transform:rotate(360deg)}}
+@keyframes eq{to{height:13px}}
+@keyframes heart-rise{0%{opacity:0;transform:translate3d(0,0,0) scale(.55) rotate(-12deg)}12%{opacity:1}100%{opacity:0;transform:translate3d(var(--drift),-112vh,0) scale(1.25) rotate(28deg)}}
+@keyframes sparkle-fall{0%{opacity:0;transform:translate3d(0,-5vh,0) rotate(0)}12%{opacity:.9}100%{opacity:0;transform:translate3d(var(--drift),110vh,0) rotate(330deg)}}
+@keyframes bit-burst{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(400deg)}}
+@keyframes aura-expand{to{opacity:0;transform:translate(-50%,-50%) scale(15)}}
+@media(max-width:760px){
+ .hub-scene{padding:112px 18px 126px}
+ .hub-topline{top:75px}
+ .balloon-field{grid-template-columns:repeat(2,minmax(118px,155px));gap:14px 28px;min-height:430px;margin-top:4px}
+ .balloon-shell{width:clamp(104px,30vw,140px)}
+ .portal:nth-child(2),.portal:nth-child(4){margin-top:25px}
+ .respawn-button{top:18px;left:15px}
+ .music-control{top:14px;right:13px;padding:5px 9px 5px 5px;gap:7px}
+ .vinyl{width:35px;height:35px}
+ .music-meta{min-width:75px}
+ .room-scene{padding:22px 16px calc(122px + env(safe-area-inset-bottom))}
+ .room-top{margin-bottom:35px}
+ .photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+ .polaroid img{height:clamp(165px,48vw,255px)}
+ .memory-film{grid-template-columns:1fr;gap:15px;padding:14px}
+ .memory-film video{max-height:50vh}
+ .lounge-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .lounge-card:last-child{grid-column:span 2}
+ .fx-dock{bottom:calc(9px + env(safe-area-inset-bottom));gap:0;padding:6px}
+ .dock-button{min-width:61px;padding:6px 4px}
+ .dock-button .dock-label{font-size:8px}
+}
+@media(max-width:390px){
+ .fx-dock{max-width:calc(100vw - 12px)}
+ .dock-button{min-width:55px}
+ .dock-button .dock-label{font-size:7px}
+ .hub-intro p{max-width:300px}
+ .portal-label{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+ body{animation:none}
+ .dust{display:none}
+}
+</style>
+</head>
+<body data-stage="intro">
+<div class="sky-glow" aria-hidden="true"></div>
+<div class="dust-field" id="dust-field" aria-hidden="true"></div>
+
+<section class="scene intro-scene active" id="intro-scene" aria-labelledby="intro-title">
+ <div class="intro-wrap">
+  <div class="kicker">A little wish, made just for you</div>
+  <h1 class="intro-title" id="intro-title">A new year of <em>magic</em></h1>
+  <p class="intro-copy">Draw back the glowing bow, find the heart, and let a little New Year wonder begin.</p>
+  <div class="intro-stage" id="intro-stage">
+   <canvas class="intro-canvas" id="intro-canvas" width="1000" height="600" aria-label="Drag the bowstring back and release to shoot the crystal heart" tabindex="0"></canvas>
+   <div class="hit-message" id="hit-message" aria-live="polite"><strong>Happy New Year 2027 ✨</strong><span>To brighter days and beautiful memories</span></div>
+  </div>
+  <p class="intro-instructions" id="intro-instructions">Touch or click the canvas, pull back from the bow on the left, then release.</p>
+  <button class="quiet-button intro-skip" id="intro-skip" type="button">Skip to the celebration</button>
+ </div>
+</section>
+
+<section class="scene hub-scene" id="hub-scene" aria-labelledby="hub-title" aria-hidden="true">
+ <button class="respawn-button" id="respawn-button" type="button" aria-label="Bring all four portal balloons back">↻ Respawn balloons</button>
+ <div class="hub-topline"><div class="hub-intro"><div class="kicker">Your little universe</div><h1 id="hub-title" tabindex="-1">Choose a <em>little adventure</em></h1><p>Four floating doors, each holding something made with love.</p></div></div>
+ <div class="balloon-field" id="balloon-field">
+  <button class="portal" type="button" data-room="memories" aria-label="Open Memories">
+   <span class="balloon-shell" aria-hidden="true"><span class="balloon-knot"></span><span class="balloon-string"></span></span><span class="portal-label">Memories</span><span class="portal-hint">little moments, kept close</span>
+  </button>
+  <button class="portal" type="button" data-room="wishes" aria-label="Open 2027 Wishes">
+   <span class="balloon-shell" aria-hidden="true"><span class="balloon-knot"></span><span class="balloon-string"></span></span><span class="portal-label">2027 Wishes</span><span class="portal-hint">a note from the heart</span>
+  </button>
+  <button class="portal" type="button" data-room="surprise" aria-label="Open Surprise Box">
+   <span class="balloon-shell" aria-hidden="true"><span class="balloon-knot"></span><span class="balloon-string"></span></span><span class="portal-label">Surprise Box</span><span class="portal-hint">a tiny burst of joy</span>
+  </button>
+  <button class="portal" type="button" data-room="lounge" aria-label="Open Magic Lounge">
+   <span class="balloon-shell" aria-hidden="true"><span class="balloon-knot"></span><span class="balloon-string"></span></span><span class="portal-label">Magic Lounge</span><span class="portal-hint">make a little more magic</span>
+  </button>
+ </div>
+ <div class="hub-footer">Made with care for Ridhika Meghwal · New Year 2027</div>
+</section>
+
+<section class="scene room-scene" id="room-scene" aria-labelledby="room-title" aria-hidden="true">
+ <div class="room-shell">
+  <header class="room-top"><button class="back-button" id="back-button" type="button">← Back to sky</button><span class="room-mark">A little memory world · 2027</span></header>
+  <div class="room-heading"><div class="kicker" id="room-kicker">A little memory world</div><h2 id="room-title" tabindex="-1">A place for lovely things</h2><p id="room-description"></p></div>
+  <section class="room-panel" data-panel="memories" aria-label="Memories">
+   <div class="photo-grid">
+    <button class="polaroid" type="button" data-full="assets/photo-01.webp" data-caption="Little details ✧"><img src="assets/photo-01.webp" alt="A favorite portrait of Ridhika" loading="lazy"><span class="polaroid-caption">Little details ✧</span></button>
+    <button class="polaroid" type="button" data-full="assets/photo-02.webp" data-caption="Soft moments ✧"><img src="assets/photo-02.webp" alt="A soft, lovely memory" loading="lazy"><span class="polaroid-caption">Soft moments ✧</span></button>
+    <button class="polaroid" type="button" data-full="assets/photo-03.webp" data-caption="Sweet memories ✧"><img src="assets/photo-03.webp" alt="A sweet memory to keep" loading="lazy"><span class="polaroid-caption">Sweet memories ✧</span></button>
+    <button class="polaroid" type="button" data-full="assets/photo-04.webp" data-caption="Forever in a frame ✧"><img src="assets/photo-04.webp" alt="A moment framed with love" loading="lazy"><span class="polaroid-caption">Forever in a frame ✧</span></button>
+   </div>
+   <div class="memory-film glass-card">
+    <div><video controls playsinline preload="metadata" poster="assets/photo-02.webp"><source src="assets/memory-video.mp4" type="video/mp4">Your browser does not support video playback.</video></div>
+    <div><div class="kicker">Press play & remember</div><h3>Not just a picture.<br>A whole feeling.</h3><p>Some memories feel even more special when they move. Let this little moment play again.</p></div>
+   </div>
+  </section>
+  <section class="room-panel" data-panel="wishes" aria-label="2027 Wishes">
+   <article class="wish-card glass-card"><div class="wish-stamp">A letter for your new year</div><h3>Dear Ridhika,</h3><p class="wish-text"><span id="typed-message"></span><span class="type-cursor" id="type-cursor" aria-hidden="true"></span></p><button class="retype-button" id="retype-button" type="button">Read my wish again ↻</button></article>
+  </section>
+  <section class="room-panel" data-panel="surprise" aria-label="Surprise Box">
+   <article class="surprise-card glass-card"><div class="surprise-icon" aria-hidden="true">🎁</div><div class="kicker">A little something, just because</div><h3>Your very own<br>pocket of sunshine</h3><p>Open your surprise whenever you need a reminder of how wonderful you are.</p><button class="quiet-button" id="surprise-again" type="button">Another little surprise ✨</button></article>
+  </section>
+  <section class="room-panel" data-panel="lounge" aria-label="Magic Lounge">
+   <div class="lounge-grid">
+    <button class="lounge-card" type="button" data-fx="hearts"><span aria-hidden="true">♡</span><span>Hearts Fountain</span></button>
+    <button class="lounge-card" type="button" data-fx="fireworks"><span aria-hidden="true">✷</span><span>Fireworks Shower</span></button>
+    <button class="lounge-card" type="button" data-fx="sparkles"><span aria-hidden="true">✧</span><span>Sparkle Rain</span></button>
+    <button class="lounge-card" type="button" data-fx="note"><span aria-hidden="true">✉</span><span>Sweet Note</span></button>
+    <button class="lounge-card" type="button" data-fx="aura"><span aria-hidden="true">◎</span><span>Aura Ripple</span></button>
+   </div>
+   <p class="footer-note">Tap any little bit of magic. There are no wrong wishes here.</p>
+  </section>
+ </div>
+</section>
+
+<nav class="fx-dock" id="fx-dock" aria-label="Magic effects" hidden>
+ <button class="dock-button" type="button" data-fx="hearts"><span class="dock-icon" aria-hidden="true">♡</span><span class="dock-label">Hearts</span></button>
+ <button class="dock-button" type="button" data-fx="fireworks"><span class="dock-icon" aria-hidden="true">✷</span><span class="dock-label">Fireworks</span></button>
+ <button class="dock-button" type="button" data-fx="sparkles"><span class="dock-icon" aria-hidden="true">✧</span><span class="dock-label">Sparkle rain</span></button>
+ <button class="dock-button" type="button" data-fx="note"><span class="dock-icon" aria-hidden="true">✉</span><span class="dock-label">Sweet note</span></button>
+ <button class="dock-button" type="button" data-fx="aura"><span class="dock-icon" aria-hidden="true">◎</span><span class="dock-label">Aura ripple</span></button>
+</nav>
+<div class="music-control" id="music-control" hidden>
+ <button id="music-toggle" type="button" aria-label="Play New Year song">▶</button>
+ <div class="vinyl" aria-hidden="true"></div>
+ <div class="music-meta"><span class="music-title">A song for you</span><span class="music-status" id="music-status" aria-live="polite">Tap to play</span></div>
+ <span class="equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+</div>
+<audio id="bg-song" loop preload="metadata"><source src="assets/ridhika-song.mp3" type="audio/mpeg"></audio>
+<canvas class="fx-canvas" id="fx-canvas" aria-hidden="true"></canvas>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<dialog class="lightbox" id="lightbox" aria-label="Memory photo">
+ <button class="lightbox-close" id="lightbox-close" type="button" aria-label="Close photo">×</button>
+ <figure><img id="lightbox-image" alt=""><figcaption id="lightbox-caption"></figcaption></figure>
+</dialog>
+
+<script>
+const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const body=document.body;
+const introScene=document.getElementById('intro-scene');
+const hubScene=document.getElementById('hub-scene');
+const roomScene=document.getElementById('room-scene');
+const introStage=document.getElementById('intro-stage');
+const introCanvas=document.getElementById('intro-canvas');
+const introCtx=introCanvas.getContext('2d');
+const introStatus=document.getElementById('intro-instructions');
+const fxCanvas=document.getElementById('fx-canvas');
+const fxCtx=fxCanvas.getContext('2d');
+const portals=[...document.querySelectorAll('.portal')];
+const panels=[...document.querySelectorAll('.room-panel')];
+const fxDock=document.getElementById('fx-dock');
+const musicControl=document.getElementById('music-control');
+const toast=document.getElementById('toast');
+const stageWidth=introCanvas.width,stageHeight=introCanvas.height;
+const bow={x:156,y:300};
+const heartTarget={x:810,y:300,radius:81};
+const arrow={x:bow.x,y:bow.y,vx:0,vy:0,active:false,fired:false};
+let dragging=false,aim={x:bow.x,y:bow.y},introHit=false,introParticles=[],introStars=[];
+let toastTimer=0,typeTimer=0,fireworkFrame=0,fireworkParticles=[];
+const wishText='May this new year bring you gentle mornings, unexpected laughter, brave little beginnings, and a thousand reasons to feel proud of how far you have come. May the people around you return the kindness you give so freely, and may every dream you are carrying find its way into the light. Keep being exactly your lovely, unforgettable self. Here is to a year that feels like you: bright, warm, and full of beautiful possibility. Happy New Year, Ridhika! ✨';
+const notes=['May 2027 be your brightest year yet!','Keep glowing always ✨','Cheers to new memories!','You make ordinary days feel golden.','A little reminder: you are wonderful.'];
+const compliments=['You have a way of making every room feel warmer.','Your kindness is its own kind of magic.','You are someone worth celebrating, every single day.','Your smile belongs in the happy parts of every story.','The world is a little lovelier with you in it.'];
+
+function seedAmbience(){
+ const field=document.getElementById('dust-field');
+ for(let i=0;i<34;i++){
+  const speck=document.createElement('span');
+  speck.className='dust';
+  speck.style.left=Math.random()*100+'%';speck.style.top=Math.random()*100+'%';
+  speck.style.setProperty('--duration',(7+Math.random()*11)+'s');
+  speck.style.setProperty('--delay',(-Math.random()*14)+'s');
+  field.appendChild(speck);
+ }
+ for(let i=0;i<90;i++)introStars.push({x:Math.random()*stageWidth,y:Math.random()*stageHeight,r:.35+Math.random()*1.25,a:.18+Math.random()*.65,phase:Math.random()*Math.PI*2});
+}
+function canvasPoint(event){
+ const rect=introCanvas.getBoundingClientRect();
+ return {x:(event.clientX-rect.left)*stageWidth/rect.width,y:(event.clientY-rect.top)*stageHeight/rect.height};
+}
+function drawCrystalHeart(x,y,size,time){
+ const pulse=reducedMotion?1:1+Math.sin(time/430)*.045;
+ introCtx.save();introCtx.translate(x,y);introCtx.scale(pulse,pulse);
+ introCtx.shadowColor='#ffadd4';introCtx.shadowBlur=34;
+ const gradient=introCtx.createLinearGradient(-size,-size,size,size);
+ gradient.addColorStop(0,'#fff0d2');gradient.addColorStop(.24,'#f1a8da');gradient.addColorStop(.52,'#ae83ed');gradient.addColorStop(1,'#ffb4c8');
+ introCtx.beginPath();introCtx.moveTo(0,-size*.22);
+ introCtx.bezierCurveTo(size*.5,-size*1.12,size*1.18,-size*.48,size*.86,size*.16);
+ introCtx.bezierCurveTo(size*.62,size*.62,size*.2,size*.94,0,size*1.1);
+ introCtx.bezierCurveTo(-size*.2,size*.94,-size*.62,size*.62,-size*.86,size*.16);
+ introCtx.bezierCurveTo(-size*1.18,-size*.48,-size*.5,-size*1.12,0,-size*.22);
+ introCtx.closePath();introCtx.fillStyle=gradient;introCtx.fill();
+ introCtx.shadowBlur=0;introCtx.strokeStyle='#fff4e9d9';introCtx.lineWidth=2;introCtx.stroke();
+ introCtx.globalAlpha=.48;introCtx.fillStyle='#fff';
+ introCtx.beginPath();introCtx.moveTo(0,-size*.22);introCtx.lineTo(-size*.48,-size*.37);introCtx.lineTo(-size*.15,size*.16);introCtx.closePath();introCtx.fill();
+ introCtx.beginPath();introCtx.moveTo(0,-size*.22);introCtx.lineTo(size*.48,-size*.37);introCtx.lineTo(size*.15,size*.16);introCtx.closePath();introCtx.fill();
+ introCtx.globalAlpha=.38;introCtx.beginPath();introCtx.moveTo(-size*.48,-size*.37);introCtx.lineTo(-size*.86,size*.16);introCtx.lineTo(0,size*1.1);introCtx.lineTo(-size*.15,size*.16);introCtx.closePath();introCtx.fill();
+ introCtx.globalAlpha=.3;introCtx.beginPath();introCtx.moveTo(size*.48,-size*.37);introCtx.lineTo(size*.86,size*.16);introCtx.lineTo(0,size*1.1);introCtx.lineTo(size*.15,size*.16);introCtx.closePath();introCtx.fill();
+ introCtx.restore();
+}
+function drawBow(){
+ introCtx.save();introCtx.shadowColor='#edc77f';introCtx.shadowBlur=24;introCtx.strokeStyle='#e7c68e';introCtx.lineWidth=8;introCtx.lineCap='round';
+ introCtx.beginPath();introCtx.arc(bow.x,bow.y,112,-Math.PI/2,Math.PI/2);introCtx.stroke();
+ introCtx.shadowBlur=0;introCtx.strokeStyle='#fff0ce';introCtx.lineWidth=2;
+ introCtx.beginPath();introCtx.moveTo(bow.x,bow.y-112);introCtx.lineTo(dragging?aim.x:bow.x,dragging?aim.y:bow.y);introCtx.lineTo(bow.x,bow.y+112);introCtx.stroke();
+ introCtx.restore();
+}
+function drawArrow(x,y,angle,glow){
+ introCtx.save();introCtx.translate(x,y);introCtx.rotate(angle);introCtx.shadowColor='#ffe4a8';introCtx.shadowBlur=glow?22:8;introCtx.strokeStyle='#f9e5bd';introCtx.fillStyle='#e5c27e';introCtx.lineWidth=5;introCtx.lineCap='round';
+ introCtx.beginPath();introCtx.moveTo(-45,0);introCtx.lineTo(65,0);introCtx.stroke();
+ introCtx.beginPath();introCtx.moveTo(70,0);introCtx.lineTo(49,-12);introCtx.lineTo(54,0);introCtx.lineTo(49,12);introCtx.closePath();introCtx.fill();
+ introCtx.beginPath();introCtx.moveTo(-29,0);introCtx.lineTo(-45,-13);introCtx.moveTo(-29,0);introCtx.lineTo(-45,13);introCtx.stroke();introCtx.restore();
+}
+function createIntroBurst(){
+ const amount=reducedMotion?45:220;
+ for(let i=0;i<amount;i++){
+  const angle=Math.random()*Math.PI*2,speed=1.2+Math.random()*8;
+  introParticles.push({x:heartTarget.x,y:heartTarget.y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-1,life:1,decay:.004+Math.random()*.012,size:2+Math.random()*5,color:['#f5d28e','#fff1c8','#f2a6d0','#b89aff'][i%4],heart:i%11===0});
+ }
+}
+function drawIntro(now){
+ introCtx.clearRect(0,0,stageWidth,stageHeight);
+ introStars.forEach(star=>{introCtx.globalAlpha=star.a*(reducedMotion?1:.65+.35*Math.sin(now/850+star.phase));introCtx.fillStyle='#fff0d1';introCtx.beginPath();introCtx.arc(star.x,star.y,star.r,0,Math.PI*2);introCtx.fill()});
+ introCtx.globalAlpha=1;
+ introCtx.save();introCtx.globalAlpha=.32;introCtx.strokeStyle='#b394cb';introCtx.setLineDash([2,14]);introCtx.lineWidth=1;introCtx.beginPath();introCtx.moveTo(bow.x+125,bow.y);introCtx.lineTo(heartTarget.x-100,heartTarget.y);introCtx.stroke();introCtx.restore();
+ drawBow();
+ if(!introHit)drawCrystalHeart(heartTarget.x,heartTarget.y,72,now);
+ if(!arrow.fired)drawArrow(dragging?aim.x:bow.x,dragging?aim.y:bow.y,0,true);
+ if(arrow.active){
+  arrow.x+=arrow.vx;arrow.y+=arrow.vy;arrow.vy+=.075;
+  const tipX=arrow.x+70*Math.cos(Math.atan2(arrow.vy,arrow.vx));
+  const tipY=arrow.y+70*Math.sin(Math.atan2(arrow.vy,arrow.vx));
+  if(Math.hypot(tipX-heartTarget.x,tipY-heartTarget.y)<heartTarget.radius+14){
+   arrow.active=false;introHit=true;createIntroBurst();introStage.classList.add('hit');document.getElementById('intro-instructions').textContent='Your wish is on its way…';
+   window.setTimeout(enterHub, reducedMotion?900:2600);
+  }else if(arrow.x>stageWidth+100||arrow.x<-100||arrow.y>stageHeight+100||arrow.y<-100){
+   arrow.active=false;arrow.fired=false;introStatus.textContent='That one missed. Pull back from the bow and give it another try.';
+  }
+  if(arrow.active)drawArrow(arrow.x,arrow.y,Math.atan2(arrow.vy,arrow.vx),true);
+ }
+ introParticles=introParticles.filter(p=>p.life>0);
+ introParticles.forEach(p=>{
+  p.x+=p.vx;p.y+=p.vy;p.vy+=.045;p.vx*=.99;p.life-=p.decay;
+  introCtx.save();introCtx.globalAlpha=Math.max(0,p.life);introCtx.fillStyle=p.color;introCtx.shadowColor=p.color;introCtx.shadowBlur=13;
+  if(p.heart){introCtx.font=(p.size*5)+'px serif';introCtx.fillText('♥',p.x,p.y)}
+  else{introCtx.translate(p.x,p.y);introCtx.rotate(p.x*.03);introCtx.fillRect(-p.size/2,-p.size/2,p.size,p.size*1.7)}
+  introCtx.restore();
+ });
+ introCtx.globalAlpha=1;
+ if(body.dataset.stage==='intro')requestAnimationFrame(drawIntro);
+}
+introCanvas.addEventListener('pointerdown',event=>{
+ if(introHit||arrow.fired)return;
+ event.preventDefault();dragging=true;aim=canvasPoint(event);introCanvas.setPointerCapture(event.pointerId);
+});
+introCanvas.addEventListener('pointermove',event=>{if(dragging)aim=canvasPoint(event)});
+introCanvas.addEventListener('pointerup',event=>{
+ if(!dragging||introHit)return;
+ dragging=false;aim=canvasPoint(event);
+ const px=Math.max(-195,Math.min(195,bow.x-aim.x)),py=Math.max(-195,Math.min(195,bow.y-aim.y));
+ arrow.x=bow.x;arrow.y=bow.y;arrow.vx=px*.17;arrow.vy=py*.17;arrow.active=true;arrow.fired=true;
+ if(Math.hypot(arrow.vx,arrow.vy)<3){arrow.active=false;arrow.fired=false;introStatus.textContent='Pull back a little farther to give your arrow some magic.'}
+ else introStatus.textContent='Off it goes! ✨';
+});
+introCanvas.addEventListener('pointercancel',()=>{dragging=false});
+document.getElementById('intro-skip').addEventListener('click',enterHub);
+
+function enterHub(){
+ if(body.dataset.stage!=='intro')return;
+ body.dataset.stage='hub';
+ introScene.classList.remove('active');introScene.setAttribute('aria-hidden','true');
+ hubScene.classList.add('active');hubScene.setAttribute('aria-hidden','false');
+ fxDock.hidden=false;musicControl.hidden=false;
+ document.getElementById('hub-title').focus({preventScroll:true});
+}
+function activateScene(scene){
+ [hubScene,roomScene].forEach(item=>{item.classList.remove('active');item.setAttribute('aria-hidden','true')});
+ scene.classList.add('active');scene.setAttribute('aria-hidden','false');
+ body.dataset.stage=scene===hubScene?'hub':'room';
+}
+function popConfetti(x,y){
+ const amount=reducedMotion?10:34;
+ for(let i=0;i<amount;i++){
+  const bit=document.createElement('span'),angle=Math.random()*Math.PI*2,distance=45+Math.random()*115;
+  bit.className='burst-bit';bit.style.setProperty('--x',x+'px');bit.style.setProperty('--y',y+'px');
+  bit.style.setProperty('--dx',(Math.cos(angle)*distance)+'px');bit.style.setProperty('--dy',(Math.sin(angle)*distance)+'px');
+  bit.style.setProperty('--size',(3+Math.random()*5)+'px');bit.style.setProperty('--tint',['#f5d28e','#efa8c9','#ad93fa','#fff0c8'][i%4]);
+  bit.style.setProperty('--duration',(650+Math.random()*500)+'ms');document.body.appendChild(bit);
+  bit.addEventListener('animationend',()=>bit.remove(),{once:true});
+ }
+}
+function openRoom(key,portal){
+ const rect=portal.getBoundingClientRect();popConfetti(rect.left+rect.width/2,rect.top+rect.height/2);
+ portal.classList.add('popped');portal.disabled=true;portal.setAttribute('aria-hidden','true');
+ const panel=document.querySelector('[data-panel="'+key+'"]');
+ panels.forEach(item=>item.classList.toggle('active',item===panel));
+ const names={memories:['The photo diary','Captured with love','Little moments, lovely frames, and a moving memory to keep close.'],wishes:['2027 Wishes','A letter for the new year','A small note for the year ahead, written just for you.'],surprise:['A pocket of sunshine','Surprise Box','A little reminder of all the lovely things you bring into the world.'],lounge:['The Magic Lounge','A little extra sparkle','Choose an effect and make the whole sky shimmer.']};
+ const [title,kicker,description]=names[key];
+ document.getElementById('room-title').textContent=title;
+ document.getElementById('room-kicker').textContent=kicker;
+ document.getElementById('room-description').textContent=description;
+ activateScene(roomScene);
+ roomScene.scrollTop=0;
+ document.getElementById('room-title').focus({preventScroll:true});
+ if(key==='wishes')typeWish();
+ if(key==='surprise'){runFireworks();showToast(compliments[Math.floor(Math.random()*compliments.length)])}
+}
+portals.forEach(portal=>portal.addEventListener('click',()=>openRoom(portal.dataset.room,portal)));
+document.getElementById('back-button').addEventListener('click',()=>{
+ window.clearTimeout(typeTimer);activateScene(hubScene);document.getElementById('hub-title').focus({preventScroll:true});
+});
+document.getElementById('respawn-button').addEventListener('click',()=>{
+ portals.forEach(portal=>{portal.classList.remove('popped');portal.disabled=false;portal.removeAttribute('aria-hidden')});
+ showToast('Your little portals are ready again ✨');
+});
+function typeWish(){
+ window.clearTimeout(typeTimer);
+ const output=document.getElementById('typed-message'),cursor=document.getElementById('type-cursor');
+ output.textContent='';cursor.classList.remove('hidden');
+ let index=0;
+ function writeNext(){
+  if(index>=wishText.length){cursor.classList.add('hidden');return}
+  output.textContent+=wishText.charAt(index++);
+  typeTimer=window.setTimeout(writeNext,reducedMotion?1:24);
+ }
+ writeNext();
+}
+document.getElementById('retype-button').addEventListener('click',typeWish);
+document.getElementById('surprise-again').addEventListener('click',()=>{
+ runFireworks();showToast(compliments[Math.floor(Math.random()*compliments.length)]);
+});
+
+function showToast(message){
+ toast.textContent=message;toast.classList.add('visible');
+ window.clearTimeout(toastTimer);toastTimer=window.setTimeout(()=>toast.classList.remove('visible'),3500);
+}
+function heartsFountain(){
+ const amount=reducedMotion?8:28;
+ for(let i=0;i<amount;i++){
+  const heart=document.createElement('span'),svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS('http://www.w3.org/2000/svg','path');
+  heart.className='fx-heart';heart.style.setProperty('--left',(Math.random()*100)+'vw');heart.style.setProperty('--size',(17+Math.random()*29)+'px');
+  heart.style.setProperty('--tint',['#ffbfd2','#f1d18e','#d9b8ff','#ffffff'][i%4]);heart.style.setProperty('--drift',(-75+Math.random()*150)+'px');
+  heart.style.setProperty('--duration',(reducedMotion?1000:3000+Math.random()*2600)+'ms');
+  svg.setAttribute('viewBox','0 0 32 32');svg.setAttribute('fill','currentColor');path.setAttribute('d','M16 28s-12-7.4-12-16a6.5 6.5 0 0 1 12-3.5A6.5 6.5 0 0 1 28 12c0 8.6-12 16-12 16z');svg.appendChild(path);heart.appendChild(svg);document.body.appendChild(heart);
+  heart.addEventListener('animationend',()=>heart.remove(),{once:true});
+ }
+}
+function setFireworkCanvas(){
+ const ratio=Math.min(window.devicePixelRatio||1,2);
+ fxCanvas.width=Math.floor(window.innerWidth*ratio);fxCanvas.height=Math.floor(window.innerHeight*ratio);
+ fxCtx.setTransform(ratio,0,0,ratio,0,0);
+}
+function runFireworks(){
+ setFireworkCanvas();
+ const now=performance.now(),bursts=reducedMotion?1:6;
+ for(let b=0;b<bursts;b++){
+  const cx=window.innerWidth*(.12+Math.random()*.76),cy=window.innerHeight*(.12+Math.random()*.48);
+  const hue=Math.floor(Math.random()*360),amount=reducedMotion?18:54;
+  for(let i=0;i<amount;i++){
+   const angle=Math.PI*2*i/amount,speed=1.2+Math.random()*(reducedMotion?2:5);
+   fireworkParticles.push({x:cx,y:cy,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:1,decay:.008+Math.random()*.009,hue,size:1.5+Math.random()*2,delay:now+b*260});
+  }
+ }
+ if(!fireworkFrame)fireworkFrame=requestAnimationFrame(drawFireworks);
+}
+function drawFireworks(now){
+ fxCtx.clearRect(0,0,window.innerWidth,window.innerHeight);
+ fireworkParticles=fireworkParticles.filter(p=>p.life>0);
+ fireworkParticles.forEach(p=>{
+  if(now<p.delay)return;
+  p.x+=p.vx;p.y+=p.vy;p.vy+=.035;p.vx*=.992;p.life-=p.decay;
+  fxCtx.globalAlpha=Math.max(0,p.life);fxCtx.fillStyle='hsl('+p.hue+' 92% 72%)';fxCtx.shadowColor=fxCtx.fillStyle;fxCtx.shadowBlur=13;
+  fxCtx.beginPath();fxCtx.arc(p.x,p.y,p.size,0,Math.PI*2);fxCtx.fill();
+ });
+ fxCtx.globalAlpha=1;fxCtx.shadowBlur=0;
+ if(fireworkParticles.length)fireworkFrame=requestAnimationFrame(drawFireworks);
+ else{fireworkFrame=0;fxCtx.clearRect(0,0,window.innerWidth,window.innerHeight)}
+}
+function sparkleRain(){
+ const amount=reducedMotion?12:48,glyphs=['✦','✧','❋','·'];
+ for(let i=0;i<amount;i++){
+  const sparkle=document.createElement('span');sparkle.className='sparkle';sparkle.textContent=glyphs[i%glyphs.length];
+  sparkle.style.setProperty('--left',Math.random()*100+'vw');sparkle.style.setProperty('--size',(8+Math.random()*15)+'px');
+  sparkle.style.setProperty('--tint',i%4===0?'#f2aecd':'#f5d58c');sparkle.style.setProperty('--drift',(-80+Math.random()*160)+'px');
+  sparkle.style.setProperty('--duration',(reducedMotion?1200:2800+Math.random()*2200)+'ms');sparkle.style.animationDelay=Math.random()*.8+'s';
+  document.body.appendChild(sparkle);sparkle.addEventListener('animationend',()=>sparkle.remove(),{once:true});
+ }
+}
+function auraRipple(button){
+ const rect=button.getBoundingClientRect(),ripple=document.createElement('span');
+ ripple.className='aura-ripple';ripple.style.setProperty('--x',(rect.left+rect.width/2)+'px');ripple.style.setProperty('--y',(rect.top+rect.height/2)+'px');
+ document.body.appendChild(ripple);ripple.addEventListener('animationend',()=>ripple.remove(),{once:true});
+}
+function playFx(type,button){
+ if(type==='hearts')heartsFountain();
+ if(type==='fireworks')runFireworks();
+ if(type==='sparkles')sparkleRain();
+ if(type==='note')showToast(notes[Math.floor(Math.random()*notes.length)]);
+ if(type==='aura')auraRipple(button);
+}
+document.querySelectorAll('[data-fx]').forEach(button=>button.addEventListener('click',()=>playFx(button.dataset.fx,button)));
+window.addEventListener('resize',()=>{if(fireworkFrame)setFireworkCanvas()});
+
+document.querySelectorAll('.polaroid').forEach(card=>{
+ card.addEventListener('click',()=>{
+  const lightbox=document.getElementById('lightbox'),image=document.getElementById('lightbox-image');
+  image.src=card.dataset.full;image.alt=card.querySelector('img').alt;
+  document.getElementById('lightbox-caption').textContent=card.dataset.caption;
+  lightbox.showModal();
+ });
+ if(!reducedMotion){
+  card.addEventListener('pointermove',event=>{
+   if(event.pointerType==='touch')return;
+   const rect=card.getBoundingClientRect(),rx=(event.clientY-rect.top)/rect.height-.5,ry=(event.clientX-rect.left)/rect.width-.5;
+   card.style.transform='perspective(850px) rotateX('+(-rx*9)+'deg) rotateY('+(ry*11)+'deg) translateY(-4px)';
+  });
+  card.addEventListener('pointerleave',()=>{card.style.transform=''});
+ }
+});
+document.getElementById('lightbox-close').addEventListener('click',()=>document.getElementById('lightbox').close());
+document.getElementById('lightbox').addEventListener('click',event=>{if(event.target===event.currentTarget)event.currentTarget.close()});
+document.getElementById('lightbox').addEventListener('close',()=>{
+ const image=document.getElementById('lightbox-image');image.removeAttribute('src');
+});
+
+const song=document.getElementById('bg-song'),musicToggle=document.getElementById('music-toggle'),musicStatus=document.getElementById('music-status');
+musicToggle.addEventListener('click',async()=>{
+ if(song.paused){
+  try{await song.play();musicControl.classList.add('playing');musicToggle.textContent='Ⅱ';musicToggle.setAttribute('aria-label','Pause New Year song');musicStatus.textContent='Now playing'}
+  catch(error){musicStatus.textContent='Could not play audio · check the song file';console.error('Audio playback failed:',error)}
+ }else{song.pause();musicControl.classList.remove('playing');musicToggle.textContent='▶';musicToggle.setAttribute('aria-label','Play New Year song');musicStatus.textContent='Paused'}
+});
+song.addEventListener('ended',()=>{musicControl.classList.remove('playing');musicToggle.textContent='▶';musicToggle.setAttribute('aria-label','Play New Year song');musicStatus.textContent='Tap to play'});
+
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&document.getElementById('lightbox').open)document.getElementById('lightbox').close();
+});
+seedAmbience();
+requestAnimationFrame(drawIntro);
+</script>
+</body>
+</html>
